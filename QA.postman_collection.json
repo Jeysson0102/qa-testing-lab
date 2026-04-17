@@ -1,0 +1,510 @@
+{
+  "info": {
+    "_postman_id": "fd9e7fef-2f0d-441c-9969-e67b8d114702",
+    "name": "QA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "42936725"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Validar estado 200\r",
+              "pm.test(\"Estado de respuesta: 200 OK\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "// 2. Validar existencia del token\r",
+              "pm.test(\"Token JWT recibido correctamente\", function () {\r",
+              "    var jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.have.property('token');\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"userName\": \"admin\",\r\n  \"password\": \"**HASH**\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5071/api/Auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5071",
+          "path": [
+            "api",
+            "Auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Admin - Ver Usuarios",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Validar el estado HTTP 200\r",
+              "pm.test(\"El estado debe ser 200 OK\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "// 2. Validar que la respuesta sea una lista (Array)\r",
+              "pm.test(\"La respuesta debe ser una lista (Array de objetos)\", function () {\r",
+              "    var jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.be.an('array');\r",
+              "});\r",
+              "\r",
+              "// 3. Validar rendimiento\r",
+              "pm.test(\"El tiempo de respuesta debe ser menor a 800ms\", function () {\r",
+              "    pm.expect(pm.response.responseTime).to.be.below(800);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJVc2VySWQiOiIxIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiQURNSU4iLCJleHAiOjE3NzY0MjMwNzgsImlzcyI6Ikd5bUFwaSIsImF1ZCI6Ikd5bUFwcCJ9.ykF4HpbMc0p_Kyl8VeMo3Y1zk69giHuEPc0MNE-lPMo",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5071/api/auth/usuarios",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5071",
+          "path": [
+            "api",
+            "auth",
+            "usuarios"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Admin - Crear Usuario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"El estado debe ser 200 OK\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"El mensaje de creación debe ser exacto\", function () {\r",
+              "    var jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.have.property('mensaje');\r",
+              "    pm.expect(jsonData.mensaje).to.eql(\"Usuario creado con éxito.\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Debe devolver el ID del nuevo usuario\", function () {\r",
+              "    var jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.have.property('nuevoUserId');\r",
+              "    pm.expect(jsonData.nuevoUserId).to.be.a('number');\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJVc2VySWQiOiIxIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiQURNSU4iLCJleHAiOjE3NzY0MjMwNzgsImlzcyI6Ikd5bUFwaSIsImF1ZCI6Ikd5bUFwcCJ9.ykF4HpbMc0p_Kyl8VeMo3Y1zk69giHuEPc0MNE-lPMo",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"userName\": \"Juan Sanchez\",\r\n  \"email\": \"juansanchez@gym.com\",\r\n  \"passwordHash\": \"Alumno123\",\r\n  \"phoneNumber\": \"987654321\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5071/api/auth/registrar?nombreRol=SOCIO",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5071",
+          "path": [
+            "api",
+            "auth",
+            "registrar"
+          ],
+          "query": [
+            {
+              "key": "nombreRol",
+              "value": "SOCIO"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Admin - Actualizar Usuario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Validar que la API devuelva 204 (Actualización/Eliminación exitosa sin contenido)\r",
+              "pm.test(\"El estado debe ser 204 No Content\", function () {\r",
+              "    pm.response.to.have.status(204);\r",
+              "});\r",
+              "\r",
+              "// 2. Validar que no retorne un body (como lo dicta el estándar REST para 204)\r",
+              "pm.test(\"El cuerpo de la respuesta debe estar vacío\", function () {\r",
+              "    pm.response.to.not.have.body();\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJVc2VySWQiOiIxIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiQURNSU4iLCJleHAiOjE3NzY0MjMwNzgsImlzcyI6Ikd5bUFwaSIsImF1ZCI6Ikd5bUFwcCJ9.ykF4HpbMc0p_Kyl8VeMo3Y1zk69giHuEPc0MNE-lPMo",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"jperezactualizado@gym.com\",\r\n  \"phoneNumber\": \"999111333\",\r\n  \"isActive\": false \r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5071/api/auth/usuarios/7",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5071",
+          "path": [
+            "api",
+            "auth",
+            "usuarios",
+            "7"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Admin - Eliminar Usuario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Validar que la eliminación fue exitosa (Código 204 No Content)\r",
+              "pm.test(\"Usuario eliminado: Código de estado 204\", function () {\r",
+              "    pm.response.to.have.status(204);\r",
+              "});\r",
+              "\r",
+              "// 2. Validar que la respuesta no contiene cuerpo (estándar para 204)\r",
+              "pm.test(\"La respuesta debe estar totalmente vacía\", function () {\r",
+              "    pm.expect(pm.response.text()).to.be.empty;\r",
+              "});\r",
+              "\r",
+              "// 3. Validar que la base de datos procesó la solicitud rápido\r",
+              "pm.test(\"Tiempo de respuesta aceptable (menor a 1s)\", function () {\r",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJVc2VySWQiOiIxIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiQURNSU4iLCJleHAiOjE3NzY0MjMwNzgsImlzcyI6Ikd5bUFwaSIsImF1ZCI6Ikd5bUFwcCJ9.ykF4HpbMc0p_Kyl8VeMo3Y1zk69giHuEPc0MNE-lPMo",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5071/api/auth/usuarios/5",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5071",
+          "path": [
+            "api",
+            "auth",
+            "usuarios",
+            "5"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Admin - Ver Entrenadores",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Validar el estado HTTP 200\r",
+              "pm.test(\"El estado debe ser 200 OK\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "// 2. Validar que la respuesta sea una lista (Array)\r",
+              "pm.test(\"La respuesta debe ser una lista (Array de objetos)\", function () {\r",
+              "    var jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.be.an('array');\r",
+              "});\r",
+              "\r",
+              "// 3. Validar rendimiento\r",
+              "pm.test(\"El tiempo de respuesta debe ser menor a 800ms\", function () {\r",
+              "    pm.expect(pm.response.responseTime).to.be.below(800);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJVc2VySWQiOiIxIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiQURNSU4iLCJleHAiOjE3NzY0MjMwNzgsImlzcyI6Ikd5bUFwaSIsImF1ZCI6Ikd5bUFwcCJ9.ykF4HpbMc0p_Kyl8VeMo3Y1zk69giHuEPc0MNE-lPMo",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5071/api/entrenadores",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5071",
+          "path": [
+            "api",
+            "entrenadores"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Admin - Ver Socios",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Validar el estado HTTP 200\r",
+              "pm.test(\"El estado debe ser 200 OK\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "// 2. Validar que la respuesta sea una lista (Array)\r",
+              "pm.test(\"La respuesta debe ser una lista (Array de objetos)\", function () {\r",
+              "    var jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.be.an('array');\r",
+              "});\r",
+              "\r",
+              "// 3. Validar rendimiento\r",
+              "pm.test(\"El tiempo de respuesta debe ser menor a 800ms\", function () {\r",
+              "    pm.expect(pm.response.responseTime).to.be.below(800);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJVc2VySWQiOiIxIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiQURNSU4iLCJleHAiOjE3NzY0MjMwNzgsImlzcyI6Ikd5bUFwaSIsImF1ZCI6Ikd5bUFwcCJ9.ykF4HpbMc0p_Kyl8VeMo3Y1zk69giHuEPc0MNE-lPMo",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5071/api/socios",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5071",
+          "path": [
+            "api",
+            "socios"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Admin - Asignar un Socio a un Entrenador",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"La petición fue exitosa (Código 20X)\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"El tiempo de respuesta debe ser menor a 800ms\", function () {\r",
+              "    pm.expect(pm.response.responseTime).to.be.below(800);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJVc2VySWQiOiIxIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiQURNSU4iLCJleHAiOjE3NzY0MjMwNzgsImlzcyI6Ikd5bUFwaSIsImF1ZCI6Ikd5bUFwcCJ9.ykF4HpbMc0p_Kyl8VeMo3Y1zk69giHuEPc0MNE-lPMo",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"socioId\": 1,\r\n  \"entrenadorId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5071/api/entrenadores/asignar-socio",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5071",
+          "path": [
+            "api",
+            "entrenadores",
+            "asignar-socio"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}
